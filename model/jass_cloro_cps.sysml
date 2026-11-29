@@ -161,6 +161,60 @@ package JASS_Cloro_CPS {
 
 
     }
-    
+    // =====================================================================
+    // 4. ARQUITECTURA (caja blanca del Sistema de Interes)
+    // =====================================================================
+    package Arquitectura {
+        private import Subsistemas::*;
+        private import Puertos::*;
+
+        part def JASSCloroCPS {
+            doc /* Sistema de Interes. En el nodo de borde (reservorio): Energia, S1, S2, S3 y S6, y la pantalla LCD de S5.
+             * En la plataforma central (nube): S4, el dashboard de S5 y S7. */
+            part energia : SubsistemaEnergia;
+            part s1 : S1_Adquisicion;
+            part s2 : S2_Procesamiento;
+            part s3 : S3_Comunicacion;
+            part s4 : S4_Almacenamiento;
+            part s5 : S5_Visualizacion;
+            part s6 : S6_AlertasActuacion;
+            part s7 : S7_AnaliticaIA[0..1];
+
+            // puertos hacia el exterior (frontera)
+            port aguaCruda : PuertoAguaCruda;
+            port aguaTurbia : PuertoAguaTurbia;
+            port solucion : PuertoSolucion;
+            port sol : PuertoSol;
+            port alertas : PuertoAlerta;
+            port reportes : PuertoReporte;
+
+            // lazo de control local en el nodo (no necesita internet)
+            connection lecturasCada5s connect s1.lecturas to s2.lecturas;
+            connection ordenesActuadores connect s2.ordenes to s6.ordenes;
+            connection alarmasLocales connect s2.alertas to s6.alertas;
+            connection estadoEnLCD connect s2.datosLocales to s5.local;
+
+            // flujo de datos hacia la plataforma central
+            connection tramasJSON connect s2.tramas to s3.entrada;
+            connection envioMQTT connect s3.salida to s4.entrada;
+            connection historicosDashboard connect s4.historicos to s5.historicos;
+            connection seriesParaIA connect s4.historicos to s7.historicos;
+            connection pronosticosDashboard connect s7.pronosticos to s5.pronosticos;
+
+            // energia del panel y la bateria hacia el nodo
+            connection energiaS1 connect energia.energia to s1.energia;
+            connection energiaS2 connect energia.energia to s2.energia;
+            connection energiaS3 connect energia.energia to s3.energia;
+            connection energiaS6 connect energia.energia to s6.energia;
+
+            // frontera del sistema: lo que entra y sale
+            connect aguaCruda to s1.aguaCruda;
+            connect sol to energia.sol;
+            connect solucion to s6.solucion;
+            connect s6.aguaTurbia to aguaTurbia;
+            connect s4.reportes to reportes;
+            connect s4.avisos to alertas;
+        }
+    }
 
 }
