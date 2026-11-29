@@ -122,6 +122,23 @@ package JASS_Cloro_CPS {
             port energia : ~PuertoEnergia;
         }
 
+        part def S3_Comunicacion {
+            doc /* Envia las tramas por LoRa (Wi-Fi en Wokwi) con MQTT hacia la plataforma central. */
+            port entrada : ~PuertoTrama;
+            port salida : PuertoTrama;
+            port energia : ~PuertoEnergia;
+        }
+
+        part def S4_Almacenamiento {
+            doc /* Backend y base de datos de series de tiempo; limpia los datos y genera reportes. */
+            port entrada : ~PuertoTrama;
+            port historicos : PuertoLectura;
+            port reportes : PuertoReporte;
+            port avisos : PuertoAlerta;
+        }
+
+
+
         part def S6_AlertasActuacion {
             doc /* Servomotor de la valvula del hipoclorador, servomotor de la compuerta de ingreso, baliza, buzzer y avisos remotos. */
             port ordenes : ~PuertoOrden;
@@ -132,5 +149,6 @@ package JASS_Cloro_CPS {
         }
 
     }
+    
 
 }
