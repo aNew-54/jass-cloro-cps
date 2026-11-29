@@ -268,4 +268,42 @@ package JASS_Cloro_CPS {
         }
     }
 
+    // =====================================================================
+    // 6. REQUISITOS
+    // =====================================================================
+    package Requisitos {
+        requirement def RF01_Adquisicion { doc /* Medir nivel, cloro, turbidez, caudal, temperatura y pH cada 5.0 s +/- 0.1 s. */ }
+        requirement def RF02_Procesamiento { doc /* Filtrar, validar y calcular la dosis de cloro en un ciclo de 50 ms o menos. */ }
+        requirement def RF03_Dosificacion { doc /* Mantener el cloro residual libre entre 0.5 y 1.0 mg/L con caudal de 0 a 10 L/s. */ }
+        requirement def RF04_RespuestaLocal { doc /* Cerrar la compuerta con turbidez > 5 NTU y activar baliza y buzzer en menos de 500 ms. */ }
+        requirement def RF05_Notificacion { doc /* Enviar la alerta remota al operador y al Centro de Salud en 2 s o menos. */ }
+        requirement def RF06_Buffer { doc /* Guardar al menos 50 lecturas sin red y enviarlas en orden al reconectar. */ }
+        requirement def RF07_Historico { doc /* Guardar el historico con hora ISO 8601 y exportar reportes para la ATM. */ }
+        requirement def RF08_Visualizacion { doc /* Mostrar el estado en la LCD cada 5 s y en el dashboard web; interfaz lista para IA. */ }
+        requirement def RNF01_Consumo { doc /* Consumo promedio del nodo de 1.5 W o menos. */ }
+        requirement def RNF02_Autonomia { doc /* Al menos 3 dias sin sol. */ }
+        requirement def RNF03_CalidadDatos { doc /* Series completas >= 98 %, sin duplicados, hora ISO 8601. */ }
+        requirement def RNF04_Escalabilidad { doc /* Al menos 30 estaciones por distrito sin cambiar el codigo de la nube. */ }
+        requirement def RNF05_Exactitud { doc /* Errores maximos de medicion dentro de las tolerancias sanitarias. */ }
+        requirement def RNF06_Proteccion { doc /* Gabinete IP65 y sondas IP67 (IEC 60529). */ }
+
+        part def Trazabilidad {
+            doc /* Que parte del sistema cumple cada requisito. */
+            part sistema : Arquitectura::JASSCloroCPS;
+            satisfy requirement rf01 : RF01_Adquisicion by sistema.s1;
+            satisfy requirement rf02 : RF02_Procesamiento by sistema.s2;
+            satisfy requirement rf03 : RF03_Dosificacion by sistema.s6;
+            satisfy requirement rf04 : RF04_RespuestaLocal by sistema.s6;
+            satisfy requirement rf05 : RF05_Notificacion by sistema.s3;
+            satisfy requirement rf06 : RF06_Buffer by sistema.s2;
+            satisfy requirement rf07 : RF07_Historico by sistema.s4;
+            satisfy requirement rf08 : RF08_Visualizacion by sistema.s5;
+            satisfy requirement rnf01 : RNF01_Consumo by sistema.energia;
+            satisfy requirement rnf02 : RNF02_Autonomia by sistema.energia;
+            satisfy requirement rnf03 : RNF03_CalidadDatos by sistema.s4;
+            satisfy requirement rnf04 : RNF04_Escalabilidad by sistema.s4;
+            satisfy requirement rnf05 : RNF05_Exactitud by sistema.s1;
+            satisfy requirement rnf06 : RNF06_Proteccion by sistema;
+        }
+    }
 }
