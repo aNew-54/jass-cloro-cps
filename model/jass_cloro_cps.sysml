@@ -1,4 +1,5 @@
 package JASS_Cloro_CPS {
+    
     doc /* Modelo SysML v2 del proyecto JASS-Cloro-CPS: cloracion automatizada de agua potable rural (Cajamarca).
      * Version LAB02 simplificada: describe la estructura del sistema (7 subsistemas y energia),
      * sus conexiones, el contexto (caja negra), el Sistema de Sistemas distrital y los requisitos.
@@ -158,9 +159,8 @@ package JASS_Cloro_CPS {
             port historicos : ~PuertoLectura;
             port pronosticos : PuertoPronostico;
         }
-
-
     }
+
     // =====================================================================
     // 4. ARQUITECTURA (caja blanca del Sistema de Interes)
     // =====================================================================
@@ -214,6 +214,57 @@ package JASS_Cloro_CPS {
             connect s6.aguaTurbia to aguaTurbia;
             connect s4.reportes to reportes;
             connect s4.avisos to alertas;
+        }
+    }
+
+    // =====================================================================
+    // 5. CONTEXTO (caja negra) Y SISTEMA DE SISTEMAS
+    // =====================================================================
+    package Contexto {
+        private import Arquitectura::*;
+        private import Puertos::*;
+
+        part def FuenteCaptacion { port salida : ~PuertoAguaCruda; }
+        part def ReservorioEHipoclorador {
+            doc /* Infraestructura existente de la JASS sobre la que actua el sistema. */
+            port solucion : ~PuertoSolucion;
+            port purga : ~PuertoAguaTurbia;
+        }
+        part def Sol { port radiacion : ~PuertoSol; }
+        part def OperadorJASS { port avisos : ~PuertoAlerta; }
+        part def UsuariosCaserio;
+        part def MunicipalidadATM { port reportes : ~PuertoReporte; }
+        part def CentroDeSalud { port avisos : ~PuertoAlerta; port reportes : ~PuertoReporte; }
+
+        part contextoJASS {
+            doc /* Vista de caja negra: el sistema como una sola parte y lo que intercambia con su entorno. */
+            part sistema : JASSCloroCPS;
+            part captacion : FuenteCaptacion;
+            part reservorio : ReservorioEHipoclorador;
+            part sol : Sol;
+            part operador : OperadorJASS;
+            part usuarios : UsuariosCaserio;
+            part atm : MunicipalidadATM;
+            part salud : CentroDeSalud;
+
+            connect captacion.salida to sistema.aguaCruda;
+            connect reservorio.solucion to sistema.solucion;
+            connect sistema.aguaTurbia to reservorio.purga;
+            connect sol.radiacion to sistema.sol;
+            connect sistema.alertas to operador.avisos;
+            connect sistema.alertas to salud.avisos;
+            connect sistema.reportes to atm.reportes;
+            connect sistema.reportes to salud.reportes;
+        }
+
+        part sosDistrital {
+            doc /* Sistema de Sistemas: varias estaciones, cada una autonoma en su caserio, reportan a nivel distrital. */
+            part estaciones : JASSCloroCPS[1..*];
+            part atm : MunicipalidadATM;
+            part salud : CentroDeSalud;
+            connect estaciones.reportes to atm.reportes;
+            connect estaciones.reportes to salud.reportes;
+            connect estaciones.alertas to salud.avisos;
         }
     }
 
