@@ -137,7 +137,12 @@ package JASS_Cloro_CPS {
             port avisos : PuertoAlerta;
         }
 
-
+        part def S5_Visualizacion {
+            doc /* Pantalla LCD en el reservorio y dashboard web de cumplimiento diario. */
+            port local : ~PuertoLectura;
+            port historicos : ~PuertoLectura;
+            port pronosticos : ~PuertoPronostico;
+        }
 
         part def S6_AlertasActuacion {
             doc /* Servomotor de la valvula del hipoclorador, servomotor de la compuerta de ingreso, baliza, buzzer y avisos remotos. */
@@ -147,6 +152,13 @@ package JASS_Cloro_CPS {
             port aguaTurbia : PuertoAguaTurbia;
             port energia : ~PuertoEnergia;
         }
+
+        part def S7_AnaliticaIA {
+            doc /* Modulo opcional [0..1]: pronostico de demanda y deteccion de anomalias con los datos de S4. */
+            port historicos : ~PuertoLectura;
+            port pronosticos : PuertoPronostico;
+        }
+
 
     }
     
