@@ -75,4 +75,62 @@ package JASS_Cloro_CPS {
         port def PuertoPronostico { out item pronostico : Pronostico; }
     }
 
+    // =====================================================================
+    // 3. SUBSISTEMAS (descomposicion funcional)
+    // =====================================================================
+    package Subsistemas {
+        private import ScalarValues::*;
+        private import Puertos::*;
+
+        part def Sensor {
+            doc /* Elemento comun de los sensores del Subsistema 1. */
+            attribute variable : String;
+            attribute rango : String;
+            attribute equivalenteWokwi : String;
+        }
+
+        part def SubsistemaEnergia {
+            doc /* Transversal: panel solar, bateria y regulacion para el nodo de borde. */
+            attribute panelW : Real = 20.0;
+            attribute bateria : String = "LiFePO4 12 V 12 Ah";
+            attribute consumoMaximoW : Real = 1.5;
+            port sol : PuertoSol;
+            port energia : PuertoEnergia;
+        }
+
+        part def S1_Adquisicion {
+            doc /* Mide las seis variables cada 5 s en la entrada y el vaso del reservorio. */
+            part nivel : Sensor { :>> variable = "nivel"; :>> rango = "0-100 %"; :>> equivalenteWokwi = "HC-SR04"; }
+            part cloro : Sensor { :>> variable = "cloro residual libre"; :>> rango = "0-3 mg/L"; :>> equivalenteWokwi = "potenciometro"; }
+            part turbidez : Sensor { :>> variable = "turbidez"; :>> rango = "0-100 NTU"; :>> equivalenteWokwi = "potenciometro"; }
+            part caudal : Sensor { :>> variable = "caudal de entrada"; :>> rango = "0-10 L/s"; :>> equivalenteWokwi = "generador de pulsos"; }
+            part temperatura : Sensor { :>> variable = "temperatura"; :>> rango = "0-30 C"; :>> equivalenteWokwi = "DS18B20"; }
+            part ph : Sensor { :>> variable = "pH"; :>> rango = "0-14"; :>> equivalenteWokwi = "potenciometro"; }
+            port aguaCruda : PuertoAguaCruda;
+            port lecturas : PuertoLectura;
+            port energia : ~PuertoEnergia;
+        }
+
+        part def S2_Procesamiento {
+            doc /* ESP32: filtra y valida las lecturas, calcula la dosis (control PI) y decide las acciones en menos de 500 ms. */
+            attribute bufferMinimoLecturas : Integer = 50;
+            port lecturas : ~PuertoLectura;
+            port ordenes : PuertoOrden;
+            port alertas : PuertoAlerta;
+            port datosLocales : PuertoLectura;
+            port tramas : PuertoTrama;
+            port energia : ~PuertoEnergia;
+        }
+
+        part def S6_AlertasActuacion {
+            doc /* Servomotor de la valvula del hipoclorador, servomotor de la compuerta de ingreso, baliza, buzzer y avisos remotos. */
+            port ordenes : ~PuertoOrden;
+            port alertas : ~PuertoAlerta;
+            port solucion : PuertoSolucion;
+            port aguaTurbia : PuertoAguaTurbia;
+            port energia : ~PuertoEnergia;
+        }
+
+    }
+
 }
