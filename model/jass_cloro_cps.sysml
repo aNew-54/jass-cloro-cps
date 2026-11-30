@@ -306,4 +306,28 @@ package JASS_Cloro_CPS {
             satisfy requirement rnf06 : RNF06_Proteccion by sistema;
         }
     }
+
+    // =====================================================================
+    // 7. VISTAS
+    // =====================================================================
+    package Vistas {
+        // Figura 1: contexto (caja negra). Interesados: docente, ATM, JASS.
+        view Vista_1_Contexto { expose Contexto::contextoJASS::*; }
+        // Figura 2: Sistema de Sistemas distrital. Interesados: ATM y Centro de Salud.
+        view Vista_2_SoS { expose Contexto::sosDistrital::*; }
+        // Figura 3: descomposicion: el sistema y los bloques (part def) de sus subsistemas.
+        view Vista_3_Descomposicion {
+            expose Arquitectura::JASSCloroCPS;
+            expose Subsistemas::SubsistemaEnergia;
+            expose Subsistemas::S1_Adquisicion;
+            expose Subsistemas::S2_Procesamiento;
+            expose Subsistemas::S3_Comunicacion;
+            expose Subsistemas::S4_Almacenamiento;
+            expose Subsistemas::S5_Visualizacion;
+            expose Subsistemas::S6_AlertasActuacion;
+            expose Subsistemas::S7_AnaliticaIA;
+        }
+        // Figura 4: conexion entre subsistemas (caja blanca).
+        view Vista_4_Interconexion { expose Arquitectura::JASSCloroCPS::*; }
+    }
 }
